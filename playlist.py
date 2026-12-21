@@ -38,7 +38,7 @@ def display_playlist():
                         matched_song.append([data[1], data[0], data[2], data[3]])
         # Check if the selected playlist has any songs
         if len(matched_song) == 0:
-            print(f"Playlist {target_ID} is currently empty. No song to display.")
+            print(f"Playlist {target_ID} is currently empty. No song to display. Return to main menu>")
             return
     except FileNotFoundError:
             print("Error: songs.txt files not found. Return to main menu.")
