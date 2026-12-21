@@ -10,7 +10,7 @@ def display_playlist():
                     print(f"ID: {data[0]}, Name: {data[1]}, Mood: {data[2]}")
                     valid_ID.append(data[0])
     except FileNotFoundError:
-        print("Error: playlists.txt file not found. Return to main menu.")
+        print("Error: playlists.txt files not found. Return to main menu.")
         return
     
     # Step 2: Prompt user to select a Playlist_ID and check for empty playlists
