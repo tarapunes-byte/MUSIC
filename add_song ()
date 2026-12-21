@@ -35,7 +35,7 @@ def add_song():
         song_id = input("Enter Song ID (e.g. S021): ").strip()
 
         if len(song_id) != 4 or song_id[0] != "S" or not song_id[1:].isdigit():
-            print("Invalid Song ID! Use format S001.")
+            print("Invalid Song ID! Please follow the format S001.")
 
         else:
             duplicate = False
@@ -45,7 +45,7 @@ def add_song():
                     duplicate = True
 
             if duplicate == True:
-                print("Song ID already exists! Try again.")
+                print("Song ID already exists! Please try again.")
             else:
                 valid = True
 
@@ -64,7 +64,7 @@ def add_song():
     valid = False
 
     while valid == False:
-        artist = input("Enter Artist Name: ").strip()
+        artist = input("Enter Artist Name of the song: ").strip()
 
         if artist == "":
             print("Artist name cannot be empty!")
@@ -75,7 +75,7 @@ def add_song():
     valid = False
 
     while valid == False:
-        genre = input("Enter Genre: ").strip()
+        genre = input("Enter Genre of the song: ").strip()
 
         if genre == "":
             print("Genre cannot be empty!")
@@ -89,7 +89,7 @@ def add_song():
         playlist_id = input("Enter Playlist ID (e.g. P01): ").strip()
 
         if len(playlist_id) != 3 or playlist_id[0] != "P" or not playlist_id[1:].isdigit():
-            print("Invalid Playlist ID! Use format P01.")
+            print("Invalid Playlist ID! Please follow the format P01.")
 
         else:
             playlist_exists = False
