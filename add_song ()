@@ -16,7 +16,7 @@ def add_song():
 
     file.close()
 
-    # Read existing playlists
+    # Read the existing playlists
     playlists = []
 
     file = open("playlists.txt", "r")
