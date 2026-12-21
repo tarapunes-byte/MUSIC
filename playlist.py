@@ -49,11 +49,15 @@ def display_playlist():
     # Step 4: Load play counts and ratings from listening.txt into a dictionary
     listening_data = {}
     with open ("listening.txt" , "r") as file:
-        for line in file:
-            if line.strip():
-                data = [item.strip() for item in line.split("|")]
-            if len(data) >= 3:
-                listening_data[data[0]] = (data[1], data[2])
+        try:
+            for line in file:
+                if line.strip():
+                    data = [item.strip() for item in line.split("|")]
+                if len(data) >= 3:
+                    listening_data[data[0]] = (data[1], data[2])
+        except FileNotFoundError:
+            print("Error: listening.txt files not found. Return to main menu.")
+            return
                 
     # Step 5: Display the simple table
     print(f"{'Title':<25} | {'ID':<6} | {'Artist':<20} | {'Genre':<20} | {'Plays':<6} | {'Rating'}")
