@@ -1,0 +1,21 @@
+
+S001 | End of Beginning | Djo | Indie Pop | P01
+S002 | Babydoll | Dominic Fike | Indie Pop | P02
+S003 | Headlock | Imogen Heap | Indie Pop | P01
+S004 | misses | Dominic Fike | Indie Pop | P02
+S005 | Somebody to Love | Justin Bieber | Dance Pop | P05
+S006 | Thriller | Michael Jackson | Dance Pop | P05
+S007 | Beauty And A Beat | Justin Bieber | Dance Pop | P05
+S008 | Billie Jean | Michael Jackson | Dance Pop | P05
+S009 | Beat it | Michael Jackson | Dance Pop | P02
+S010 | JUMP | BLACKPINK | Dance Pop | P02
+S011 | Iris | The Goo Goo Dolls | Alternative Rock | P04
+S012 | the cure | Olivia Rodrigo | Alternative Rock | P03
+S013 | Mr Brightside | The Killers | Alternative Rock | P01
+S014 | Every Breath You Take | The Police | Alternative Rock | P04
+S015 | Do I Wanna Know? | Arctic Monkeys | Alternative Rock | P04
+S016 | Smells Like Teen Spirit | Nirvana | Alternative Rock | P03
+S017 | Linger | The Cranberries | Alternative Rock | P01
+S018 | Let Down | Radiohead | Alternative Rock | P04
+S019 | EoO | Bad Bunny | Latin Pop | P02
+S020 | NUEVAYoL | Bad Bunny | Latin Pop | P02
