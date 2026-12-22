@@ -18,4 +18,4 @@ S016 | Smells Like Teen Spirit | Nirvana | Alternative Rock | P03
 S017 | Linger | The Cranberries | Alternative Rock | P01
 S018 | Let Down | Radiohead | Alternative Rock | P04
 S019 | EoO | Bad Bunny | Latin Pop | P02
-S020 | NUEVAYoL | Bad Bunny | Latin Pop | P02
+S020 | NUEVAYoL | Bad Bunny | Latin Pop | 
