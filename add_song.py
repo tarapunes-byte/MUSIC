@@ -1,10 +1,8 @@
-
-
 def add_song():
 
     print("\n===== ADD NEW SONG =====")
 
-    # Read existing songs
+    # Read all the existing songs
     songs = []
 
     file = open("songs.txt", "r")
@@ -16,7 +14,7 @@ def add_song():
 
     file.close()
 
-    # Read the existing playlists
+    # Read all the existing playlists
     playlists = []
 
     file = open("playlists.txt", "r")
@@ -28,14 +26,14 @@ def add_song():
 
     file.close()
 
-    # Enter Song ID
+    # Enter the Song ID
     valid = False
 
     while valid == False:
         song_id = input("Enter Song ID (e.g. S021): ").strip()
 
         if len(song_id) != 4 or song_id[0] != "S" or not song_id[1:].isdigit():
-            print("Invalid Song ID! Please follow the format S001.")
+            print("Invalid Song ID! Please follow the format (S001).")
 
         else:
             duplicate = False
@@ -53,7 +51,7 @@ def add_song():
     valid = False
 
     while valid == False:
-        title = input("Enter Song Title: ").strip()
+        title = input("Enter the Song Title: ").strip()
 
         if title == "":
             print("Song title cannot be empty!")
@@ -78,7 +76,7 @@ def add_song():
         genre = input("Enter Genre of the song: ").strip()
 
         if genre == "":
-            print("Genre cannot be empty!")
+            print("Genre of the song cannot be empty!")
         else:
             valid = True
 
@@ -89,7 +87,7 @@ def add_song():
         playlist_id = input("Enter Playlist ID (e.g. P01): ").strip()
 
         if len(playlist_id) != 3 or playlist_id[0] != "P" or not playlist_id[1:].isdigit():
-            print("Invalid Playlist ID! Please follow the format P01.")
+            print("Invalid Playlist ID! Please follow the format (P01).")
 
         else:
             playlist_exists = False
@@ -99,7 +97,7 @@ def add_song():
                     playlist_exists = True
 
             if playlist_exists == False:
-                print("Playlist does not exist! Try again.")
+                print("Playlist does not exist! Please try again.")
             else:
                 valid = True
 
@@ -125,3 +123,4 @@ def add_song():
     print("Initial rating: 0")
 
 add_song()
+
