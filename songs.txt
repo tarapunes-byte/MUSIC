@@ -19,3 +19,5 @@ S017 | Linger | The Cranberries | Alternative Rock | P01
 S018 | Let Down | Radiohead | Alternative Rock | P04
 S019 | EoO | Bad Bunny | Latin Pop | P02
 S020 | NUEVAYoL | Bad Bunny | Latin Pop | 
+S021 | Let It Go | Ariana Grande | Chill | P03
+S022 | Red | Taylor Swift | Romance | P02
