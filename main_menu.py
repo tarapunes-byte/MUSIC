@@ -712,27 +712,27 @@ def main_menu():
 
             add_song()
 
-        elif choice == "2":
-
+        if choice == "2":
+           
             update_song()
 
-        elif choice == "3":
+        if choice == "3":
 
             delete_song()
 
-        elif choice == "4":
+        if choice == "4":
 
             log_listening()
 
-        elif choice == "5":
+        if choice == "5":
 
             display_playlist()
 
-        elif choice == "6":
+        if choice == "6":
 
             generate_summary()
 
-        elif choice == "7":
+        if choice == "7":
 
             print("\nThank you for using Music Collection!")
 
