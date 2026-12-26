@@ -468,7 +468,8 @@ def log_listening():
 # =====================================
 
 def display_playlist():
-
+    
+# ---------- STEP 1: Read the three data files ----------
     print("\n===== DISPLAY PLAYLIST =====")
 
     playlists = load_records("playlists.txt", 3)
@@ -478,66 +479,112 @@ def display_playlist():
     if playlists is None or songs is None or listening is None:
         return
 
-    print("\nAvailable Playlists:")
+    if len(playlists) == 0:
+        print("Error: No playlists found. Add a song and create a playlist first.")
+        return
+
+    # ---------- STEP 2: Show the playlists so the user can choose ----------
+    print("\nAvailable playlists:")
 
     for playlist in playlists:
-        print(playlist[0] + " - " + playlist[1])
+        print("  " + playlist[0] + " - " + playlist[1] + " (" + playlist[2] + ")")
 
-    playlist_id = input("\nEnter Playlist ID (or 0 to return): ").strip()
+    # ---------- STEP 3: Ask for a Playlist ID ----------
+    # Keep asking until a real Playlist ID is typed, or the user types 0 to go back.
+    # .upper() lets the user type "p01" and still match "P01".
+    selected_playlist = None
 
-    if playlist_id == "0":
-        return
+    while selected_playlist is None:
+        playlist_id = input("\nEnter Playlist ID (or 0 to go back): ").strip().upper()
 
-    playlist_found = False
+        if playlist_id == "0":
+            print("Returning to main menu...")
+            return
 
-    for playlist in playlists:
+        # Search the playlists for this ID
+        for playlist in playlists:
+            if playlist[0] == playlist_id:
+                selected_playlist = playlist  # found it
 
-        if playlist[0] == playlist_id:
-            playlist_found = True
-            print("\nPlaylist:", playlist[1])
-            break
+        if selected_playlist is None:
+            print("Error: Playlist " + playlist_id + " not found. Please try again.")
 
-    if playlist_found == False:
-        print("Playlist ID not found.")
-        return
-
-    playlist_songs = []
-
-    for song in songs:
-
-        if song[4] == playlist_id:
-            playlist_songs.append(song)
-
-    if len(playlist_songs) == 0:
-        print("There are no songs in this playlist.")
-        return
-
-    # Sort songs alphabetically by title
-    playlist_songs.sort(key=lambda song: song[1].lower())
-
-    listening_data = {}
+    # ---------- STEP 4: Link each Song ID to its plays and rating ----------
+    # A dictionary lets us look up a song's listening record quickly.
+    plays_by_song = {}
+    rating_by_song = {}
 
     for record in listening:
+        plays_by_song[record[0]] = record[1]
+        rating_by_song[record[0]] = record[2]
 
-        try:
-            listening_data[record[0]] = [record[1], record[2]]
-        except IndexError:
-            continue
+    # ---------- STEP 5: Collect the songs that belong to this playlist ----------
+    # Each row starts with the title in LOWER case. Python sorts a list by its
+    # first item, so the table is sorted A-Z ignoring capital letters.
+    rows = []
 
-    print("\nSong ID | Title | Artist | Genre | Play Count | Rating")
+    for song in songs:
+        if song[4] == playlist_id:
+            song_id = song[0]
+            title = song[1]
+            artist = song[2]
+            genre = song[3]
 
-    for song in playlist_songs:
+            # Plays: 0 if the song has no listening record or the number is damaged
+            plays = "0"
 
-        if song[0] in listening_data:
-            play_count = listening_data[song[0]][0]
-            rating = listening_data[song[0]][1]
+            if song_id in plays_by_song and plays_by_song[song_id].isdecimal():
+                plays = plays_by_song[song_id]
 
-        else:
-            play_count = "0"
-            rating = "0"
+            # Rating: shown only if it is 1 to 5. 0 means "not rated yet".
+            rating = "Not rated"
 
-        print(song[0] + " | " + song[1] + " | " + song[2] + " | " + song[3] + " | " + play_count + " | " + rating)
+            if song_id in rating_by_song and rating_by_song[song_id].isdecimal():
+                if 1 <= int(rating_by_song[song_id]) <= 5:
+                    rating = rating_by_song[song_id]
 
+            rows.append([title.lower(), title, song_id, artist, genre, plays, rating])
+
+    # An empty playlist is not an error, so show a clear message and stop
+    if len(rows) == 0:
+        print("\nPlaylist " + selected_playlist[1] + " (" + playlist_id + ") is currently empty.")
+        print("No songs to display.")
+        return
+
+    rows.sort()  # sort A-Z by the lower case title (the first item of each row)
+
+    # ---------- STEP 6: Work out the column widths ----------
+    title_width = len("Title")
+    artist_width = len("Artist")
+    genre_width = len("Genre")
+
+    for row in rows:
+        if len(row[1]) > title_width:
+            title_width = len(row[1])
+
+        if len(row[3]) > artist_width:
+            artist_width = len(row[3])
+
+        if len(row[4]) > genre_width:
+            genre_width = len(row[4])
+
+    # ---------- STEP 7: Display the table ----------
+    print("\nPlaylist: " + selected_playlist[1] + " (" + selected_playlist[2] + ")")
+
+    header = ("Title".ljust(title_width) + " | " + "ID".ljust(6) + " | "
+              + "Artist".ljust(artist_width) + " | " + "Genre".ljust(genre_width) + " | "
+              + "Plays".ljust(6) + " | " + "Rating".ljust(9))
+
+    print(header)
+    print("-" * len(header))
+
+    for row in rows:
+        print(row[1].ljust(title_width) + " | " + row[2].ljust(6) + " | "
+              + row[3].ljust(artist_width) + " | " + row[4].ljust(genre_width) + " | "
+              + row[5].ljust(6) + " | " + row[6].ljust(9))
+
+    print("-" * len(header))
+    print("Total songs: " + str(len(rows)))
 
 # =====================================
 # FUNCTION 6: BUILD SUMMARY
