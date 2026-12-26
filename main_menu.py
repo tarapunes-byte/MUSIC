@@ -1,14 +1,12 @@
 
-
 # =====================================
 # MUSIC COLLECTION SYSTEM
+# MAIN MENU - COMPLETE INTEGRATED CODE
 # =====================================
 
 
 # =====================================
-# HELPER FUNCTION: LOAD RECORDS
-# Used by update_song(), delete_song()
-# and generate_summary()
+# SHARED FUNCTION: LOAD RECORDS
 # =====================================
 
 def load_records(filename, field_count):
@@ -17,18 +15,22 @@ def load_records(filename, field_count):
 
     try:
         with open(filename, "r") as file:
-
             for line in file:
-                fields = line.strip().split(" | ")
+                line = line.strip()
 
-                if line.strip() != "" and len(fields) == field_count:
-                    records.append(fields)
+                if line == "":
+                    continue
+
+                parts = [part.strip() for part in line.split("|")]
+
+                if len(parts) == field_count:
+                    records.append(parts)
+
+        return records
 
     except FileNotFoundError:
-        print("Error:", filename, "file not found. Return to main menu.")
+        print("Error: " + filename + " was not found.")
         return None
-
-    return records
 
 
 # =====================================
@@ -39,155 +41,160 @@ def add_song():
 
     print("\n===== ADD NEW SONG =====")
 
-    songs = []
+    songs = load_records("songs.txt", 5)
+    playlists = load_records("playlists.txt", 3)
 
-    file = open("songs.txt", "r")
+    if songs is None or playlists is None:
+        return
 
-    for line in file:
-        details = line.strip().split(" | ")
+    song_ids = []
 
-        if len(details) == 5:
-            songs.append(details)
+    for song in songs:
+        song_ids.append(song[0])
 
-    file.close()
+    playlist_ids = []
 
-    playlists = []
+    for playlist in playlists:
+        playlist_ids.append(playlist[0])
 
-    file = open("playlists.txt", "r")
+    # Display available playlists
+    print("\nAvailable Playlists:")
 
-    for line in file:
-        details = line.strip().split(" | ")
+    for playlist in playlists:
+        print(playlist[0] + " - " + playlist[1])
 
-        if len(details) == 3:
-            playlists.append(details)
-
-    file.close()
-
-    # Enter Song ID
+    # Song ID validation
     valid = False
 
     while valid == False:
 
-        song_id = input("Enter Song ID (e.g. S021): ").strip()
+        song_id = input("\nEnter Song ID (S001 format): ").strip()
 
         if len(song_id) != 4 or song_id[0] != "S" or not song_id[1:].isdigit():
-            print("Invalid Song ID! Use format S001.")
+            print("Invalid Song ID. Please use S followed by 3 digits.")
+
+        elif song_id in song_ids:
+            print("This Song ID already exists. Please enter another ID.")
 
         else:
-            duplicate = False
+            valid = True
 
-            for song in songs:
-                if song[0] == song_id:
-                    duplicate = True
-
-            if duplicate == True:
-                print("Song ID already exists! Try again.")
-            else:
-                valid = True
-
-    # Enter Song Title
+    # Song title validation
     valid = False
 
     while valid == False:
 
         title = input("Enter Song Title: ").strip()
 
-        if title == "" or "|" in title:
-            print("Song title cannot be empty or contain |!")
+        if title == "":
+            print("Song title cannot be empty.")
+
+        elif "|" in title:
+            print("The character | is not allowed.")
+
         else:
             valid = True
 
-    # Enter Artist Name
+    # Artist validation
     valid = False
 
     while valid == False:
 
-        artist = input("Enter Artist Name: ").strip()
+        artist = input("Enter Artist: ").strip()
 
-        if artist == "" or "|" in artist:
-            print("Artist name cannot be empty or contain |!")
+        if artist == "":
+            print("Artist cannot be empty.")
+
+        elif "|" in artist:
+            print("The character | is not allowed.")
+
         else:
             valid = True
 
-    # Enter Genre
+    # Genre validation
     valid = False
 
     while valid == False:
 
         genre = input("Enter Genre: ").strip()
 
-        if genre == "" or "|" in genre:
-            print("Genre cannot be empty or contain |!")
+        if genre == "":
+            print("Genre cannot be empty.")
+
+        elif "|" in genre:
+            print("The character | is not allowed.")
+
         else:
             valid = True
 
-    # Display available playlists
-    print("\nAvailable Playlists:")
-
-    for playlist in playlists:
-        print(playlist[0], "-", playlist[1])
-
-    # Enter Playlist ID
+    # Playlist ID validation
     valid = False
 
     while valid == False:
 
-        playlist_id = input("Enter Playlist ID (e.g. P01): ").strip()
+        playlist_id = input("Enter Playlist ID: ").strip()
 
-        if len(playlist_id) != 3 or playlist_id[0] != "P" or not playlist_id[1:].isdigit():
-            print("Invalid Playlist ID! Use format P01.")
+        if playlist_id == "":
+            print("Playlist ID cannot be empty.")
+
+        elif len(playlist_id) != 3 or playlist_id[0] != "P" or not playlist_id[1:].isdigit():
+            print("Invalid Playlist ID. Please use P followed by 2 digits.")
+
+        elif playlist_id not in playlist_ids:
+            print("Playlist does not exist. Please choose an available playlist.")
 
         else:
-            playlist_exists = False
+            valid = True
 
-            for playlist in playlists:
-                if playlist[0] == playlist_id:
-                    playlist_exists = True
+    # Save song information
+    try:
+        with open("songs.txt", "a") as file:
+            file.write(song_id + " | " + title + " | " + artist + " | " + genre + " | " + playlist_id + "\n")
 
-            if playlist_exists == False:
-                print("Playlist does not exist! Try again.")
-            else:
-                valid = True
+        with open("listening.txt", "a") as file:
+            file.write(song_id + " | 0 | 0\n")
 
-    # Store new song details
-    new_song = [song_id, title, artist, genre, playlist_id]
+    except OSError:
+        print("Error: Unable to save the song.")
+        return
 
-    # Save song into songs.txt
-    file = open("songs.txt", "a")
-    file.write(" | ".join(new_song) + "\n")
-    file.close()
-
-    # Create initial listening record
-    new_record = [song_id, "0", "0"]
-
-    file = open("listening.txt", "a")
-    file.write(" | ".join(new_record) + "\n")
-    file.close()
-
-    print("\nSong", song_id, "added successfully!")
-    print("Initial play count: 0")
-    print("Initial rating: 0")
+    print("\nSong added successfully!")
+    print("Song ID:", song_id)
+    print("Title:", title)
+    print("Artist:", artist)
+    print("Play Count: 0")
+    print("Rating: 0")
 
 
 # =====================================
-# FUNCTION 2: UPDATE SONG DETAILS
+# HELPER FUNCTION: ASK FOR NEW TEXT
 # =====================================
 
 def ask_new_text(field_name):
 
-    while True:
+    valid = False
 
-        text = input("New " + field_name + " (Enter to keep): ").strip()
+    while valid == False:
 
-        if "|" in text:
-            print("Error:", field_name, "cannot contain the | symbol.")
+        new_value = input("Enter new " + field_name + " (press Enter to keep current): ").strip()
+
+        if new_value == "":
+            return None
+
+        elif "|" in new_value:
+            print("The character | is not allowed.")
+
         else:
-            return text
+            return new_value
 
+
+# =====================================
+# FUNCTION 2: UPDATE SONG
+# =====================================
 
 def update_song():
 
-    print("\n===== UPDATE SONG DETAILS =====")
+    print("\n===== UPDATE SONG =====")
 
     songs = load_records("songs.txt", 5)
     playlists = load_records("playlists.txt", 3)
@@ -196,103 +203,80 @@ def update_song():
         return
 
     if len(songs) == 0:
-        print("Error: No songs found. Please add songs first.")
+        print("There are no songs available.")
         return
 
-    print("\nAvailable songs:")
+    print("\nAvailable Songs:")
 
     for song in songs:
-        print("  " + song[0] + " - " + song[1] + " (" + song[2] + ")")
+        print(song[0] + " - " + song[1])
 
-    selected_song = None
+    song_id = input("\nEnter Song ID to update (or 0 to return): ").strip()
 
-    while selected_song is None:
-
-        song_id = input("\nEnter Song ID to update (or 0 to go back): ").strip().upper()
-
-        if song_id == "0":
-            print("Returning to main menu...")
-            return
-
-        for song in songs:
-            if song[0] == song_id:
-                selected_song = song
-
-        if selected_song is None:
-            print("Error: Song ID", song_id, "not found. Please try again.")
-
-    print("\nCurrent details of " + selected_song[0] + ":")
-    print("  Title      :", selected_song[1])
-    print("  Artist     :", selected_song[2])
-    print("  Genre      :", selected_song[3])
-    print("  Playlist ID:", selected_song[4])
-
-    print("\nType a new value, or press Enter to keep the current one.")
-
-    new_title = ask_new_text("title")
-    new_artist = ask_new_text("artist")
-    new_genre = ask_new_text("genre")
-
-    print("\nAvailable playlists:")
-
-    for playlist in playlists:
-        print("  " + playlist[0] + " - " + playlist[1] + " (" + playlist[2] + ")")
-
-    while True:
-
-        new_playlist = input("New playlist ID (Enter to keep): ").strip().upper()
-
-        if new_playlist == "":
-            break
-
-        playlist_exists = False
-
-        for playlist in playlists:
-            if playlist[0] == new_playlist:
-                playlist_exists = True
-
-        if playlist_exists:
-            break
-
-        print("Error: Playlist", new_playlist, "does not exist. Choose one from the list above.")
-
-    changed = False
-
-    if new_title != "" and new_title != selected_song[1]:
-        selected_song[1] = new_title
-        changed = True
-
-    if new_artist != "" and new_artist != selected_song[2]:
-        selected_song[2] = new_artist
-        changed = True
-
-    if new_genre != "" and new_genre != selected_song[3]:
-        selected_song[3] = new_genre
-        changed = True
-
-    if new_playlist != "" and new_playlist != selected_song[4]:
-        selected_song[4] = new_playlist
-        changed = True
-
-    if not changed:
-        print("\nNo changes were made to song " + selected_song[0] + ".")
+    if song_id == "0":
         return
 
-    try:
-        with open("songs.txt", "w") as file:
+    song_found = False
 
-            for song in songs:
-                file.write(" | ".join(song) + "\n")
+    for song in songs:
 
-    except OSError:
-        print("Error: Unable to save the changes.")
-        return
+        if song[0] == song_id:
 
-    print("\nSong " + selected_song[0] + " updated successfully!")
-    print("  Title      :", selected_song[1])
-    print("  Artist     :", selected_song[2])
-    print("  Genre      :", selected_song[3])
-    print("  Playlist ID:", selected_song[4])
+            song_found = True
+
+            print("\nLeave a field blank to keep its current information.")
+
+            new_title = ask_new_text("title")
+
+            if new_title is not None:
+                song[1] = new_title
+
+            new_artist = ask_new_text("artist")
+
+            if new_artist is not None:
+                song[2] = new_artist
+
+            new_genre = ask_new_text("genre")
+
+            if new_genre is not None:
+                song[3] = new_genre
+
+            print("\nAvailable Playlists:")
+
+            for playlist in playlists:
+                print(playlist[0] + " - " + playlist[1])
+
+            valid = False
+
+            while valid == False:
+
+                new_playlist = input("Enter new Playlist ID (press Enter to keep current): ").strip()
+
+                if new_playlist == "":
+                    valid = True
+
+                elif new_playlist in [playlist[0] for playlist in playlists]:
+                    song[4] = new_playlist
+                    valid = True
+
+                else:
+                    print("Invalid Playlist ID. Please try again.")
+
+            try:
+                with open("songs.txt", "w") as file:
+
+                    for record in songs:
+                        file.write(" | ".join(record) + "\n")
+
+                print("\nSong updated successfully!")
+
+            except OSError:
+                print("Error: Unable to update songs.txt.")
+
+            break
+
+    if song_found == False:
+        print("Song ID not found.")
 
 
 # =====================================
@@ -310,95 +294,69 @@ def delete_song():
         return
 
     if len(songs) == 0:
-        print("Error: No songs found. There is nothing to delete.")
+        print("There are no songs available.")
         return
 
-    print("\nAvailable songs:")
+    print("\nAvailable Songs:")
 
     for song in songs:
-        print("  " + song[0] + " - " + song[1] + " (" + song[2] + ")")
+        print(song[0] + " - " + song[1])
 
-    selected_song = None
+    song_id = input("\nEnter Song ID to delete (or 0 to return): ").strip()
 
-    while selected_song is None:
+    if song_id == "0":
+        return
 
-        song_id = input("\nEnter Song ID to delete (or 0 to go back): ").strip().upper()
+    song_found = False
 
-        if song_id == "0":
-            print("Returning to main menu...")
-            return
+    for song in songs:
+
+        if song[0] == song_id:
+            song_found = True
+            break
+
+    if song_found == False:
+        print("Song ID not found.")
+        return
+
+    confirm = input("Are you sure you want to delete this song? (Y/N): ").strip().upper()
+
+    if confirm == "Y":
+
+        new_songs = []
+        new_listening = []
 
         for song in songs:
-            if song[0] == song_id:
-                selected_song = song
 
-        if selected_song is None:
-            print("Error: Song ID " + song_id + " not found. Please try again.")
+            if song[0] != song_id:
+                new_songs.append(song)
 
-    print("\nFound: " + selected_song[1] + " - " + selected_song[2])
-    print("  Song ID    :", selected_song[0])
-    print("  Genre      :", selected_song[3])
-    print("  Playlist ID:", selected_song[4])
+        for record in listening:
 
-    while True:
+            if record[0] != song_id:
+                new_listening.append(record)
 
-        answer = input("\nConfirm deletion (Y/N): ").strip().lower()
+        try:
+            with open("songs.txt", "w") as file:
 
-        if answer == "y" or answer == "yes":
-            confirmed = True
-            break
+                for song in new_songs:
+                    file.write(" | ".join(song) + "\n")
 
-        elif answer == "n" or answer == "no":
-            confirmed = False
-            break
+            with open("listening.txt", "w") as file:
 
-        else:
-            print("Error: Please enter Y or N.")
+                for record in new_listening:
+                    file.write(" | ".join(record) + "\n")
 
-    if not confirmed:
-        print("\nDeletion cancelled. No changes were made.")
-        return
+            print("Song deleted successfully!")
 
-    remaining_songs = []
+        except OSError:
+            print("Error: Unable to delete the song.")
 
-    for song in songs:
-        if song[0] != selected_song[0]:
-            remaining_songs.append(song)
+    elif confirm == "N":
+        print("Song deletion cancelled.")
 
-    remaining_listening = []
-    removed_listening_count = 0
-
-    for record in listening:
-
-        if record[0] == selected_song[0]:
-            removed_listening_count = removed_listening_count + 1
-        else:
-            remaining_listening.append(record)
-
-    try:
-
-        with open("songs.txt", "w") as file:
-
-            for song in remaining_songs:
-                file.write(" | ".join(song) + "\n")
-
-        with open("listening.txt", "w") as file:
-
-            for record in remaining_listening:
-                file.write(" | ".join(record) + "\n")
-
-    except OSError:
-        print("Error: Unable to save the changes.")
-        return
-
-    print("\nSong " + selected_song[0] + " (" + selected_song[1] + ") deleted successfully.")
-
-    if removed_listening_count > 0:
-        print("Related listening record removed.")
     else:
-        print("No related listening record was found.")
-
-    print("Songs remaining:", len(remaining_songs))
+        print("Invalid choice. Deletion cancelled.")
 
 
 # =====================================
@@ -407,123 +365,102 @@ def delete_song():
 
 def log_listening():
 
-    songs_file = "songs.txt"
-    listening_file = "listening.txt"
+    print("\n===== LOG LISTENING ACTIVITY =====")
 
-    valid_songs = []
+    songs = load_records("songs.txt", 5)
 
-    try:
-
-        with open(songs_file, "r") as file:
-
-            for line in file:
-
-                line = line.strip()
-
-                if line:
-                    parts = line.split(" | ")
-
-                    if len(parts) == 5:
-                        valid_songs.append(parts[0])
-
-    except FileNotFoundError:
-        print("Error: songs.txt not found. Check file location.")
+    if songs is None:
         return
 
-    records = []
-
-    try:
-
-        with open(listening_file, "r") as file:
-
-            for line in file:
-
-                line = line.strip()
-
-                if line:
-                    parts = line.split(" | ")
-
-                    if len(parts) == 3:
-                        records.append(parts)
-
-    except FileNotFoundError:
-        records = []
-
-    song_id = input("Enter Song ID (e.g. S001): ").strip().upper()
-
-    if not song_id or song_id not in valid_songs:
-        print("Error: Song ID", song_id, "not found.")
+    if len(songs) == 0:
+        print("There are no songs available.")
         return
 
-    found_record = None
-    current_plays = 0
+    song_ids = []
 
-    for record in records:
+    print("\nAvailable Songs:")
 
-        if record[0].upper() == song_id:
-            found_record = record
-            current_plays = int(record[1])
-            break
+    for song in songs:
+        print(song[0] + " - " + song[1])
+        song_ids.append(song[0])
 
-    while True:
+    valid = False
 
-        plays_input = input(
-            "Current plays for " + song_id + " are " +
-            str(current_plays) + ". Enter additional plays: "
-        )
+    while valid == False:
+
+        song_id = input("\nEnter Song ID: ").strip()
+
+        if song_id not in song_ids:
+            print("Song ID does not exist.")
+
+        else:
+            valid = True
+
+    valid = False
+
+    while valid == False:
 
         try:
+            plays = int(input("Enter number of additional plays: "))
 
-            new_plays = int(plays_input)
-
-            if new_plays < 1:
-                print("Error: Additional plays must be at least 1.")
+            if plays < 1:
+                print("Number of plays must be at least 1.")
 
             else:
-                break
+                valid = True
 
         except ValueError:
-            print("Error: Invalid input. Please enter a whole number.")
+            print("Please enter a valid number.")
 
-    while True:
+    valid = False
 
-        rating_input = input("Enter rating from 1 to 5: ")
+    while valid == False:
 
         try:
-
-            rating = int(rating_input)
+            rating = int(input("Enter rating (1-5): "))
 
             if rating < 1 or rating > 5:
-                print("Error: Rating must be between 1 and 5 only.")
+                print("Rating must be between 1 and 5.")
 
             else:
-                break
+                valid = True
 
         except ValueError:
-            print("Error: Please enter a whole number from 1 to 5.")
+            print("Please enter a number from 1 to 5.")
 
-    updated_plays = current_plays + new_plays
+    listening = load_records("listening.txt", 3)
 
-    if found_record is not None:
+    if listening is None:
+        listening = []
 
-        found_record[1] = str(updated_plays)
-        found_record[2] = str(rating)
+    record_found = False
 
-    else:
+    for record in listening:
 
-        new_record = [song_id, str(updated_plays), str(rating)]
-        records.append(new_record)
+        if record[0] == song_id:
 
-    with open(listening_file, "w") as file:
+            try:
+                record[1] = str(int(record[1]) + plays)
+            except ValueError:
+                record[1] = str(plays)
 
-        for record in records:
-            file.write(" | ".join(record) + "\n")
+            record[2] = str(rating)
+            record_found = True
+            break
 
-    print(
-        "Success!", song_id,
-        "has been updated -> Total plays:",
-        updated_plays, "Rating:", rating, "/5"
-    )
+    if record_found == False:
+        listening.append([song_id, str(plays), str(rating)])
+
+    try:
+        with open("listening.txt", "w") as file:
+
+            for record in listening:
+                file.write(" | ".join(record) + "\n")
+
+        print("\nListening activity saved successfully!")
+
+    except OSError:
+        print("Error: Unable to save listening activity.")
 
 
 # =====================================
@@ -532,118 +469,82 @@ def log_listening():
 
 def display_playlist():
 
-    print("\nAvailable Playlists")
+    print("\n===== DISPLAY PLAYLIST =====")
 
-    valid_ID = []
+    playlists = load_records("playlists.txt", 3)
+    songs = load_records("songs.txt", 5)
+    listening = load_records("listening.txt", 3)
 
-    try:
-
-        with open("playlists.txt", "r") as file:
-
-            for line in file:
-
-                if line.strip():
-
-                    data = line.strip().split(" | ")
-
-                    if len(data) == 3:
-                        print("ID:", data[0], ", Name:", data[1], ", Mood:", data[2])
-                        valid_ID.append(data[0])
-
-    except FileNotFoundError:
-        print("Error: playlists.txt not found. Return to main menu.")
+    if playlists is None or songs is None or listening is None:
         return
 
-    while True:
+    print("\nAvailable Playlists:")
 
-        target_ID = input(
-            "Please enter the Playlist ID to view or enter 0 to go back: "
-        ).strip().upper()
+    for playlist in playlists:
+        print(playlist[0] + " - " + playlist[1])
 
-        if target_ID == "0":
-            print("Returning to main menu.")
-            return
+    playlist_id = input("\nEnter Playlist ID (or 0 to return): ").strip()
 
-        elif target_ID in valid_ID:
-            print("Success! You selected playlist:", target_ID)
+    if playlist_id == "0":
+        return
+
+    playlist_found = False
+
+    for playlist in playlists:
+
+        if playlist[0] == playlist_id:
+            playlist_found = True
+            print("\nPlaylist:", playlist[1])
             break
 
-        else:
-            print("Error: Invalid Playlist ID! Please try again.")
-
-    matched_song = []
-
-    try:
-
-        with open("songs.txt", "r") as file:
-
-            for line in file:
-
-                if line.strip():
-
-                    data = line.strip().split(" | ")
-
-                    if len(data) == 5 and data[4] == target_ID:
-
-                        matched_song.append([
-                            data[1], data[0], data[2], data[3]
-                        ])
-
-    except FileNotFoundError:
-        print("Error: songs.txt not found. Return to main menu.")
+    if playlist_found == False:
+        print("Playlist ID not found.")
         return
 
-    if len(matched_song) == 0:
-        print("Playlist", target_ID, "is currently empty. No songs to display.")
+    playlist_songs = []
+
+    for song in songs:
+
+        if song[4] == playlist_id:
+            playlist_songs.append(song)
+
+    if len(playlist_songs) == 0:
+        print("There are no songs in this playlist.")
         return
 
-    matched_song.sort()
-
-    print("\nSongs in playlist", target_ID)
+    # Sort songs alphabetically by title
+    playlist_songs.sort(key=lambda song: song[1].lower())
 
     listening_data = {}
 
-    try:
+    for record in listening:
 
-        with open("listening.txt", "r") as file:
+        try:
+            listening_data[record[0]] = [record[1], record[2]]
+        except IndexError:
+            continue
 
-            for line in file:
+    print("\nSong ID | Title | Artist | Genre | Play Count | Rating")
 
-                if line.strip():
+    for song in playlist_songs:
 
-                    data = line.strip().split(" | ")
+        if song[0] in listening_data:
+            play_count = listening_data[song[0]][0]
+            rating = listening_data[song[0]][1]
 
-                    if len(data) == 3:
-                        listening_data[data[0]] = (data[1], data[2])
+        else:
+            play_count = "0"
+            rating = "0"
 
-    except FileNotFoundError:
-        print("Error: listening.txt not found. Return to main menu.")
-        return
-
-    print(
-        f"{'Title':<25} | {'ID':<6} | {'Artist':<20} | "
-        f"{'Genre':<20} | {'Plays':<6} | {'Rating'}"
-    )
-
-    print("-" * 91)
-
-    for song in matched_song:
-
-        plays, rating = listening_data.get(song[1], ("0", "N/A"))
-
-        print(
-            f"{song[0]:<25} | {song[1]:<6} | {song[2]:<20} | "
-            f"{song[3]:<20} | {plays:<6} | {rating}"
-        )
+        print(song[0] + " | " + song[1] + " | " + song[2] + " | " + song[3] + " | " + play_count + " | " + rating)
 
 
 # =====================================
-# FUNCTION 6: GENERATE LISTENING SUMMARY
+# FUNCTION 6: BUILD SUMMARY
 # =====================================
 
 def build_summary():
 
-    # Read the three data files
     songs = load_records("songs.txt", 5)
     playlists = load_records("playlists.txt", 3)
     listening = load_records("listening.txt", 3)
@@ -652,166 +553,114 @@ def build_summary():
         return None
 
     if len(songs) == 0:
-        print("Error: No songs found. Please add songs first.")
+        print("There are no songs available to generate a summary.")
         return None
 
-    # Link Song ID to play count
     plays_by_song = {}
 
     for record in listening:
 
-        if record[1].isdecimal():
-            plays_by_song[record[0]] = int(record[1])
+        try:
+            if record[1].isdecimal():
+                plays_by_song[record[0]] = int(record[1])
+        except IndexError:
+            continue
 
-    # Prepare playlist counts
-    playlist_names = {}
-    songs_per_playlist = {}
+    # Count songs in each playlist
+    playlist_counts = {}
 
     for playlist in playlists:
-
-        playlist_names[playlist[0]] = playlist[1]
-        songs_per_playlist[playlist[0]] = 0
-
-    # Count songs and plays by genre
-    genre_plays = {}
-    genre_names = {}
-    highest_song_plays = 0
-    top_songs = []
+        playlist_counts[playlist[0]] = [playlist[1], 0]
 
     for song in songs:
 
-        title = song[1]
-        genre = song[3]
-        playlist_id = song[4]
+        if song[4] in playlist_counts:
+            playlist_counts[song[4]][1] += 1
 
-        # Count songs per playlist
-        if playlist_id in songs_per_playlist:
+    # Calculate total plays for each genre
+    genre_plays = {}
+    genre_names = {}
 
-            songs_per_playlist[playlist_id] = songs_per_playlist[playlist_id] + 1
+    for song in songs:
 
-        else:
+        genre_key = song[3].lower()
 
-            songs_per_playlist[playlist_id] = 1
-            playlist_names[playlist_id] = "Unknown playlist"
+        if genre_key not in genre_plays:
+            genre_plays[genre_key] = 0
+            genre_names[genre_key] = song[3]
 
-        # Get song plays
-        if song[0] in plays_by_song:
-            plays = plays_by_song[song[0]]
-        else:
-            plays = 0
+        genre_plays[genre_key] += plays_by_song.get(song[0], 0)
 
-        # Calculate total plays per genre
-        genre_key = genre.lower()
+    # Find the most-played song
+    highest_plays = -1
+    most_played_songs = []
 
-        if genre_key in genre_plays:
+    for song in songs:
 
-            genre_plays[genre_key] = genre_plays[genre_key] + plays
+        play_count = plays_by_song.get(song[0], 0)
 
-        else:
+        if play_count > highest_plays:
+            highest_plays = play_count
+            most_played_songs = [song]
 
-            genre_plays[genre_key] = plays
-            genre_names[genre_key] = genre
+        elif play_count == highest_plays:
+            most_played_songs.append(song)
 
-        # Find most-played song
-        if plays > highest_song_plays:
-
-            highest_song_plays = plays
-            top_songs = [title]
-
-        elif plays == highest_song_plays and plays > 0:
-
-            top_songs.append(title)
-
-    # Find genre with most plays
-    highest_genre_plays = 0
-    top_genres = []
+    # Find genre with the most plays
+    highest_genre_plays = -1
+    highest_genres = []
 
     for genre_key in genre_plays:
 
-        total = genre_plays[genre_key]
+        if genre_plays[genre_key] > highest_genre_plays:
+            highest_genre_plays = genre_plays[genre_key]
+            highest_genres = [genre_key]
 
-        if total > highest_genre_plays:
+        elif genre_plays[genre_key] == highest_genre_plays:
+            highest_genres.append(genre_key)
 
-            highest_genre_plays = total
-            top_genres = [genre_names[genre_key]]
-
-        elif total == highest_genre_plays and total > 0:
-
-            top_genres.append(genre_names[genre_key])
-
-    # Prepare summary output
+    # Build summary lines
     lines = []
 
-    lines.append("Songs per playlist:")
+    lines.append("NUMBER OF SONGS PER PLAYLIST")
 
-    for playlist_id in songs_per_playlist:
+    for playlist_id in playlist_counts:
+        playlist_name = playlist_counts[playlist_id][0]
+        song_count = playlist_counts[playlist_id][1]
 
-        lines.append(
-            "  " + playlist_names[playlist_id] + " (" + playlist_id + "): "
-            + str(songs_per_playlist[playlist_id])
-        )
+        lines.append(playlist_name + " (" + playlist_id + "): " + str(song_count) + " song(s)")
 
     lines.append("")
+    lines.append("MOST-PLAYED SONG")
 
-    # Display most-played song and genre
-    if highest_song_plays == 0:
+    for song in most_played_songs:
+        lines.append(song[1] + " by " + song[2] + " - " + str(highest_plays) + " play(s)")
 
-        lines.append("Most-played song: None (no plays recorded yet)")
-        lines.append("Genre with most plays: None (no plays recorded yet)")
-
-    else:
-
-        if len(top_songs) == 1:
-
-            lines.append(
-                "Most-played song: " + top_songs[0]
-                + " (" + str(highest_song_plays) + " plays)"
-            )
-
-        else:
-
-            lines.append(
-                "Most-played songs (tie, " + str(highest_song_plays)
-                + " plays each): " + ", ".join(top_songs)
-            )
-
-        if len(top_genres) == 1:
-
-            lines.append(
-                "Genre with most plays: " + top_genres[0]
-                + " (" + str(highest_genre_plays) + " plays)"
-            )
-
-        else:
-
-            lines.append(
-                "Genres with most plays (tie, "
-                + str(highest_genre_plays)
-                + " plays each): " + ", ".join(top_genres)
-            )
-
-    # Total plays per genre
     lines.append("")
-    lines.append("Total plays per genre:")
+    lines.append("GENRE WITH THE MOST PLAYS")
 
-    genre_list = []
+    for genre_key in highest_genres:
+        lines.append(genre_names[genre_key] + " - " + str(highest_genre_plays) + " play(s)")
 
-    for genre_key in genre_plays:
+    lines.append("")
+    lines.append("TOTAL PLAYS PER GENRE")
 
-        genre_list.append(
-            [genre_plays[genre_key], genre_names[genre_key]]
-        )
+    sorted_genres = sorted(
+        genre_plays,
+        key=lambda genre: genre_plays[genre],
+        reverse=True
+    )
 
-    genre_list.sort(reverse=True)
-
-    for item in genre_list:
-
-        lines.append("  " + item[1] + ": " + str(item[0]))
+    for genre_key in sorted_genres:
+        lines.append(genre_names[genre_key] + ": " + str(genre_plays[genre_key]) + " play(s)")
 
     return lines
 
 
-# Main function: display listening summary
+# =====================================
+# FUNCTION 6: DISPLAY SUMMARY
+# =====================================
+
 def generate_summary():
 
     print("\n===== LISTENING SUMMARY =====")
@@ -826,6 +675,43 @@ def generate_summary():
 
 
 # =====================================
+# FUNCTION 7: EXPORT SUMMARY TO FILE
+# =====================================
+
+def export_summary():
+
+    print("\n===== EXPORT SUMMARY =====")
+
+    # Build the same summary used by generate_summary()
+    lines = build_summary()
+
+    if lines is None:
+        return
+
+    # Save the summary into summary.txt
+    try:
+        with open("summary.txt", "w") as file:
+
+            file.write("===== LISTENING SUMMARY =====\n")
+
+            for line in lines:
+                file.write(line + "\n")
+
+    except OSError:
+        print("Error: Unable to write summary.txt. Check that the file is not open or protected.")
+        return
+
+    # Confirm successful export
+    print("Summary exported successfully to summary.txt!")
+
+    print("\nFile contents:")
+    print("===== LISTENING SUMMARY =====")
+
+    for line in lines:
+        print(line)
+
+
+# =====================================
 # MAIN MENU
 # =====================================
 
@@ -833,10 +719,10 @@ def main_menu():
 
     choice = ""
 
-    while choice != "7":
+    while choice != "8":
 
         print("\n================================")
-        print("       MUSIC COLLECTION SYSTEM")
+        print("      MUSIC COLLECTION SYSTEM")
         print("================================")
         print("1. Add Song")
         print("2. Update Song")
@@ -844,47 +730,45 @@ def main_menu():
         print("4. Log Listening Activity")
         print("5. Display Playlist")
         print("6. Generate Summary")
-        print("7. Exit")
+        print("7. Export Summary")
+        print("8. Exit")
         print("================================")
 
-        choice = input("Enter your choice: ").strip()
+        choice = input("Enter your choice (1-8): ").strip()
 
         if choice == "1":
-
             add_song()
 
-        elif choice == "2":
-
+        if choice == "2":
             update_song()
 
-        elif choice == "3":
-
+        if choice == "3":
             delete_song()
 
-        elif choice == "4":
-
+        if choice == "4":
             log_listening()
 
-        elif choice == "5":
-
+        if choice == "5":
             display_playlist()
 
-        elif choice == "6":
-
+        if choice == "6":
             generate_summary()
 
-        elif choice == "7":
+        if choice == "7":
+            export_summary()
 
-            print("\nThank you for using Music Collection!")
+        if choice == "8":
+            print("\nThank you for using the Music Collection System!")
 
         else:
-
-            print("\nInvalid choice! Please enter 1 to 7.")
+            print("Invalid choice. Please enter a number from 1 to 8.")
 
 
 # =====================================
-# RUN PROGRAM
+# RUN MAIN MENU
 # =====================================
 
 if __name__ == "__main__":
     main_menu()
+
+
