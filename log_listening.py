@@ -1,85 +1,187 @@
-#Function to log new listening activity (plays and rating) for an existing song
-def log_listening():
-    songs_file= "songs.txt"
-    listening_file= "listening.txt"
-    
-    # Get song IDs from songs.txt
-    valid_songs = []
-    try:
-        with open(songs_file, "r") as file:
-            for line in file:
-                line =line.strip()#remove spaces and newlines
-                if line: 
-                    parts=line.split(" | ")
-                    valid_songs.append(parts[0])
-    #stop instead of crashing if songs.txt is missing 
-    except FileNotFoundError:
-        print("Error:songs.txt not found. Check file location.")
-        return
+# =====================================
+# FUNCTION 4: LOG LISTENING ACTIVITY (Member 3)
+# =====================================
+# Data files used (fields are separated by " | "):
+#   songs.txt     : Song ID | Title | Artist | Genre | Playlist ID
+#   listening.txt : Song ID | Play Count | Rating
+# New plays are ADDED to the old play count, and the rating is replaced
+# by the new rating (1 to 5).
 
-    # Read all existing records from listening.txt
+
+# HELPER 1: read a text file and return its records.
+# Each record is a list of fields, for example ["S001", "Iris", "Goo Goo Dolls", ...].
+# - Blank lines and lines with the wrong number of fields are skipped,
+#   so one bad line cannot crash the program.
+# - Returns None if the file does not exist (the caller then stops).
+# (Same helper as in the other function files. Keep only ONE copy when merging.)
+def load_records(filename, field_count):
     records = []
-    try: 
-        with open(listening_file, "r") as file:
-            for line in file:
-                line = line.strip()
-                if line: 
-                    parts=line.split(" | ")
-                    records.append(parts)
-    except FileNotFoundError:
-        records = [] 
 
-    # Asking for Song ID and return if not found in songs.txt
-    song_id = input("Enter Song ID (eg S001): ")
-    song_id=song_id.strip()
-    if not song_id or song_id not in valid_songs:
-        print("Error: Song ID", song_id, "not found.")
+    try:
+        with open(filename, "r") as file:
+            for line in file:
+                fields = line.strip().split(" | ")
+
+                if line.strip() != "" and len(fields) == field_count:
+                    records.append(fields)
+
+    except FileNotFoundError:
+        print("Error: " + filename + " file not found. Return to main menu.")
+        return None
+
+    return records
+
+
+# HELPER 2: keep asking until the user types a valid whole number.
+# - minimum is the smallest allowed number.
+# - maximum is the largest allowed number (use None for "no upper limit").
+# .isdecimal() is used so that letters, symbols, decimals (1.5) and
+# negative numbers (-3) are all rejected BEFORE int() is called,
+# so int() can never crash.
+def ask_whole_number(prompt, minimum, maximum):
+
+    # Describe the rule once, so the error message always matches it
+    if maximum is None:
+        rule = "a whole number of at least " + str(minimum)
+    else:
+        rule = "a whole number from " + str(minimum) + " to " + str(maximum)
+
+    while True:
+        text = input(prompt).strip()
+
+        if not text.isdecimal():
+            print("Error: Please enter " + rule + ".")
+        else:
+            number = int(text)
+
+            if number < minimum or (maximum is not None and number > maximum):
+                print("Error: Please enter " + rule + ".")
+            else:
+                return number
+
+
+# MAIN FUNCTION: record new plays and a rating for an existing song
+def log_listening():
+
+    print("\n===== LOG LISTENING ACTIVITY =====")
+
+    # ---------- STEP 1: Read the existing data ----------
+    # songs.txt tells us which Song IDs are real.
+    songs = load_records("songs.txt", 5)
+
+    # If songs.txt is missing, stop and go back to the main menu
+    if songs is None:
         return
 
-    # Checking if the song already has a record in listening.txt
+    if len(songs) == 0:
+        print("Error: No songs found. Please add songs first.")
+        return
+
+    # listening.txt is read here instead of with load_records(), because a
+    # missing listening file is allowed: it is simply created when we save.
+    listening = []
+
+    try:
+        with open("listening.txt", "r") as file:
+            for line in file:
+                fields = line.strip().split(" | ")
+
+                if line.strip() != "" and len(fields) == 3:
+                    listening.append(fields)
+
+    except FileNotFoundError:
+        print("Note: listening.txt was not found. A new file will be created.")
+
+    # ---------- STEP 2: Show the songs so the user can choose ----------
+    print("\nAvailable songs:")
+
+    for song in songs:
+        print("  " + song[0] + " - " + song[1] + " (" + song[2] + ")")
+
+    # ---------- STEP 3: Find the song by its Song ID ----------
+    # Keep asking until a real Song ID is typed, or the user types 0 to go back.
+    # .upper() lets the user type "s001" and still match "S001".
+    selected_song = None
+
+    while selected_song is None:
+        song_id = input("\nEnter Song ID (or 0 to go back): ").strip().upper()
+
+        if song_id == "0":
+            print("Returning to main menu...")
+            return
+
+        # Search the songs list for this ID
+        for song in songs:
+            if song[0] == song_id:
+                selected_song = song  # found it
+
+        if selected_song is None:
+            print("Error: Song ID " + song_id + " not found. Please try again.")
+
+    # ---------- STEP 4: Find this song's current listening record ----------
+    # If the song has no record yet, it starts with 0 plays and rating 0.
+    # If a stored number is damaged (not a number), it is treated as 0
+    # instead of crashing.
     found_record = None
-    current_plays = 0  # Song doesnt have a record yet, so it starts at 0 plays
-    for record in records:
-        if record[0].upper() == song_id:
-            found_record =record
-            current_plays= int(record[1])
-            break
+    current_plays = 0
+    current_rating = 0
 
-    #Askinh for additional plays (whole number >= 1)
-    while True:
-        plays_input=input("Current plays for "+ song_id + " are "+ str(current_plays) + ". Enter additional plays: ")
-        try:
-            new_plays=int(plays_input)
-            if new_plays < 1:
-                print("Error: Additional plays must be a whole number of 1 atleast.")
-            else:
-                break
-        except ValueError:
-            print("Error: Invalid input. Please enter a whole number.")
+    for record in listening:
+        if record[0] == song_id:
+            found_record = record
 
-    # Ask for a rating from 1 to 5
-    while True:
-        rating_input =input("Enter rating from 1 to 5: ")
-        try:
-            rating=int(rating_input)
-            if rating < 1 or rating > 5:
-                print("Error: Rating must be between 1 and 5 only.")
-            else:
-                break
-        except ValueError:
-            print("Error: Invalid input. You may only enter a whole number from 1 to 5.")
+            if record[1].isdecimal():
+                current_plays = int(record[1])
 
-    # Updating existing record or else create a new one
-    updated_plays = current_plays + new_plays
-    if found_record is not None:
-        found_record[1] =str(updated_plays)
-        found_record[2] =str(rating)
+            if record[2].isdecimal():
+                current_rating = int(record[2])
+
+            break  # stop searching, we found it
+
+    # ---------- STEP 5: Show the current activity ----------
+    print("\nSong: " + selected_song[1] + " - " + selected_song[2])
+    print("Current play count: " + str(current_plays))
+
+    if current_rating == 0:
+        print("Current rating: not rated yet")
     else:
-        new_record=[song_id, str(updated_plays), str(rating)]
-        records.append(new_record)
+        print("Current rating: " + str(current_rating) + "/5")
 
-    #Save to listening.txt
-    with open(listening_file, "w") as file:
-        for record in records:
-            file.write(" | ".join(record) + "\n")
-    print("Success!", song_id, "has been updated -> Total plays:", updated_plays, "Rating:", rating, "/5")
+    # ---------- STEP 6: Ask for the new plays and rating ----------
+    additional_plays = ask_whole_number("\nAdditional plays: ", 1, None)
+    new_rating = ask_whole_number("New rating (1-5): ", 1, 5)
+
+    # ---------- STEP 7: Work out the new totals ----------
+    # The new plays are ADDED to the old count (not replaced).
+    updated_plays = current_plays + additional_plays
+
+    if found_record is not None:
+        # The song already has a record, so update it
+        found_record[1] = str(updated_plays)
+        found_record[2] = str(new_rating)
+    else:
+        # The song has no record yet, so create one
+        listening.append([song_id, str(updated_plays), str(new_rating)])
+
+    # ---------- STEP 8: Save all records back to listening.txt ----------
+    # "w" (write) replaces the whole file, so every record is written again,
+    # with only this song's record being different.
+    try:
+        with open("listening.txt", "w") as file:
+            for record in listening:
+                file.write(" | ".join(record) + "\n")
+
+    except OSError:
+        print("Error: Unable to save the changes. Check that listening.txt is not open or protected.")
+        return
+
+    # ---------- STEP 9: Success message ----------
+    print("\nListening activity saved!")
+    print("Updated play count: " + str(updated_plays))
+    print("Updated rating: " + str(new_rating))
+
+
+# Run this file directly to test the function.
+# (This block is ignored when the file is imported or merged into main.py)
+if __name__ == "__main__":
+    log_listening()
