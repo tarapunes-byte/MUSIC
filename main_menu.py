@@ -480,7 +480,7 @@ def main_menu():
 
         elif choice == "3":
 
-            print("\nDelete Song function is not connected yet.")
+            delete_song()
 
         elif choice == "4":
 
