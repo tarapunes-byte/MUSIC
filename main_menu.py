@@ -68,7 +68,7 @@ def add_song():
 
     while valid == False:
 
-        song_id = input("\nEnter Song ID (S001 format): ").strip()
+        song_id = input("\nEnter Song ID (S001 format): ").strip().upper()
 
         if len(song_id) != 4 or song_id[0] != "S" or not song_id[1:].isdigit():
             print("Invalid Song ID. Please use S followed by 3 digits.")
@@ -504,7 +504,7 @@ def display_playlist():
         # Search the playlists for this ID
         for playlist in playlists:
             if playlist[0] == playlist_id:
-                selected_playlist = playlist  # found it
+                selected_playlist = playlist
 
         if selected_playlist is None:
             print("Error: Playlist " + playlist_id + " not found. Please try again.")

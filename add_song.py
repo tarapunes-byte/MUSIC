@@ -1,18 +1,11 @@
 # =====================================
 # FUNCTION 1: ADD NEW SONG (Member 1)
 # =====================================
-# Data files used (fields are separated by " | "):
-#   songs.txt     : Song ID | Title | Artist | Genre | Playlist ID
-#   playlists.txt : Playlist ID | Playlist Name | Mood
-#   listening.txt : Song ID | Play Count | Rating
+# Uses songs.txt, playlist.txt, and listening.txt (separated by " | ")
 
+# HELPER 1: Read a file and return the valid records as a list.
+# Skips blank or invalid lines, and returns None if the file is missing.
 
-# HELPER 1: read a text file and return its records.
-# Each record is a list of fields, for example ["S001", "Iris", "Goo Goo Dolls", ...].
-# - Blank lines are skipped.
-# - Lines with the wrong number of fields are skipped, so one bad line
-#   cannot crash the program.
-# - Returns None if the file does not exist (the caller then stops).
 def load_records(filename, field_count):
     records = []
 
@@ -31,11 +24,8 @@ def load_records(filename, field_count):
     return records
 
 
-# HELPER 2: keep asking until the user types valid text.
-# Used for the title, artist and genre because they follow the same rules:
-# - it cannot be empty
-# - it cannot contain the "|" symbol, because "|" separates the fields in
-#   our text files and would break the saved record
+# HELPER 2: Keep asking until the user enters valid text (not empty and no "|" symbol).
+
 def ask_text(prompt, field_name):
     while True:
         text = input(prompt).strip()
@@ -54,12 +44,11 @@ def add_song():
     print("\n===== ADD NEW SONG =====")
 
     # ---------- STEP 1: Read the existing data ----------
-    # We need songs.txt to check for duplicate IDs and playlists.txt
-    # to check that the chosen playlist exists.
+    # Load existing songs and playlists to check IDs
     songs = load_records("songs.txt", 5)
     playlists = load_records("playlists.txt", 3)
 
-    # If either file is missing, stop and go back to the main menu
+    # Return to menu if a file is missing
     if songs is None or playlists is None:
         return
 
@@ -68,13 +57,11 @@ def add_song():
         return
 
     # ---------- STEP 2: Song ID ----------
-    # Must be "S" followed by 3 digits (e.g. S021) and must not already exist.
-    # .upper() lets the user type "s021" and still get "S021".
+    # Step 2: Get a valid Song ID (a uppercase letters "S" followed by 3 digits)
     while True:
         song_id = input("Enter Song ID (e.g. S021): ").strip().upper()
 
-        # Check the format: exactly 4 characters, first is S, the rest are digits.
-        # (len is checked first, so an empty input never reaches song_id[0].)
+        # Make sure ID is "S" followed by 3 digits
         if len(song_id) != 4 or song_id[0] != "S" or not song_id[1:].isdigit():
             print("Error: Invalid Song ID. Use the format S001 (S followed by 3 digits).")
             continue  # ask again
