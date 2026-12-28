@@ -1,18 +1,11 @@
 # =====================================
 # FUNCTION 2: UPDATE SONG DETAILS (Member 2)
 # =====================================
-# Data files used (fields are separated by " | "):
-#   songs.txt     : Song ID | Title | Artist | Genre | Playlist ID
-#   playlists.txt : Playlist ID | Playlist Name | Mood
-# The Song ID itself is never changed, so listening.txt does not need updating.
+# Updates title, artist, genre, or playlist in songs.txt using playlists.txt (listening.txt unchanged)
 
 
-# HELPER 1: read a text file and return its records.
-# Each record is a list of fields, for example ["S001", "Iris", "Goo Goo Dolls", ...].
-# - Blank lines and lines with the wrong number of fields are skipped,
-#   so one bad line cannot crash the program.
-# - Returns None if the file does not exist (the caller then stops).
-# (Same helper as in add_song.py. Keep only ONE copy when merging into main.py.)
+# HELPER 1: Read a text file into a list of field lists.
+# Skips blank or invalid lines, and returns None if the file is missing.
 def load_records(filename, field_count):
     records = []
 
@@ -31,10 +24,7 @@ def load_records(filename, field_count):
     return records
 
 
-# HELPER 2: ask for a new value of one text field (title, artist or genre).
-# - Pressing Enter returns "" which means "keep the old value".
-# - The "|" symbol is rejected because it separates the fields in our text
-#   files and would break the saved record.
+# HELPER 2: Prompt for updated text field (blank keeps existing value; rejects "|" delimiter)
 def ask_new_text(field_name):
     while True:
         text = input("New " + field_name + " (Enter to keep): ").strip()
@@ -51,8 +41,7 @@ def update_song():
     print("\n===== UPDATE SONG DETAILS =====")
 
     # ---------- STEP 1: Read the existing data ----------
-    # songs.txt holds the songs to update, playlists.txt is used to check
-    # that a new playlist ID really exists.
+    # Load songs.txt and playlists.txt (for validating new playlist IDs)
     songs = load_records("songs.txt", 5)
     playlists = load_records("playlists.txt", 3)
 
@@ -71,8 +60,7 @@ def update_song():
         print("  " + song[0] + " - " + song[1] + " (" + song[2] + ")")
 
     # ---------- STEP 3: Find the song by its Song ID ----------
-    # Keep asking until a real Song ID is typed, or the user types 0 to go back.
-    # .upper() lets the user type "s005" and still match "S005".
+    # Find song by ID (case-insensitive, or 0 to return)
     selected_song = None
 
     while selected_song is None:
@@ -129,9 +117,7 @@ def update_song():
         print("Error: Playlist", new_playlist, "does not exist. Choose one from the list above.")
 
     # ---------- STEP 6: Apply only the fields that really changed ----------
-    # A field changes only if something was typed AND it is different from
-    # the current value. selected_song is part of the songs list, so
-    # changing it also changes the list that we save later.
+    # Apply non-empty changes to selected_song in place
     changed = False
 
     if new_title != "" and new_title != selected_song[1]:
@@ -156,8 +142,7 @@ def update_song():
         return
 
     # ---------- STEP 7: Save ALL songs back to songs.txt ----------
-    # "w" (write) replaces the whole file, so every song is written again,
-    # with only the edited song being different.
+    # Overwrite songs.txt with updated song records[cite: 15]
     try:
         with open("songs.txt", "w") as file:
             for song in songs:

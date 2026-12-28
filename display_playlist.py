@@ -60,7 +60,7 @@ def display_playlist():
         # Search the playlists for this ID
         for playlist in playlists:
             if playlist[0] == playlist_id:
-                selected_playlist = playlist  # found it
+                selected_playlist = playlist
 
         if selected_playlist is None:
             print("Error: Playlist " + playlist_id + " not found. Please try again.")

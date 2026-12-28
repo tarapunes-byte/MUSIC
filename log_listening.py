@@ -1,19 +1,9 @@
 # =====================================
 # FUNCTION 4: LOG LISTENING ACTIVITY (Member 3)
 # =====================================
-# Data files used (fields are separated by " | "):
-#   songs.txt     : Song ID | Title | Artist | Genre | Playlist ID
-#   listening.txt : Song ID | Play Count | Rating
-# New plays are ADDED to the old play count, and the rating is replaced
-# by the new rating (1 to 5).
-
-
-# HELPER 1: read a text file and return its records.
-# Each record is a list of fields, for example ["S001", "Iris", "Goo Goo Dolls", ...].
-# - Blank lines and lines with the wrong number of fields are skipped,
-#   so one bad line cannot crash the program.
-# - Returns None if the file does not exist (the caller then stops).
-# (Same helper as in the other function files. Keep only ONE copy when merging.)
+# Adds new plays to existing play counts and updates rating (1-5) in listening.txt using songs.txt
+# HELPER 1: Read a text file into a list of field lists.
+# Skips blank or invalid lines, and returns None if the file is missing.
 def load_records(filename, field_count):
     records = []
 
@@ -33,14 +23,10 @@ def load_records(filename, field_count):
 
 
 # HELPER 2: keep asking until the user types a valid whole number.
-# - minimum is the smallest allowed number.
-# - maximum is the largest allowed number (use None for "no upper limit").
-# .isdecimal() is used so that letters, symbols, decimals (1.5) and
-# negative numbers (-3) are all rejected BEFORE int() is called,
-# so int() can never crash.
+# Prompt until the user enters a whole number within [minimum, maximum] (or >= minimum if maximum is None).
 def ask_whole_number(prompt, minimum, maximum):
 
-    # Describe the rule once, so the error message always matches it
+    # Build range description once for error messages
     if maximum is None:
         rule = "a whole number of at least " + str(minimum)
     else:
@@ -99,8 +85,7 @@ def log_listening():
         print("  " + song[0] + " - " + song[1] + " (" + song[2] + ")")
 
     # ---------- STEP 3: Find the song by its Song ID ----------
-    # Keep asking until a real Song ID is typed, or the user types 0 to go back.
-    # .upper() lets the user type "s001" and still match "S001".
+    # Find song by ID (case-insensitive, or 0 to return)
     selected_song = None
 
     while selected_song is None:
@@ -119,9 +104,7 @@ def log_listening():
             print("Error: Song ID " + song_id + " not found. Please try again.")
 
     # ---------- STEP 4: Find this song's current listening record ----------
-    # If the song has no record yet, it starts with 0 plays and rating 0.
-    # If a stored number is damaged (not a number), it is treated as 0
-    # instead of crashing.
+    # Load current plays and rating (default to 0 if missing or invalid)
     found_record = None
     current_plays = 0
     current_rating = 0
@@ -164,8 +147,7 @@ def log_listening():
         listening.append([song_id, str(updated_plays), str(new_rating)])
 
     # ---------- STEP 8: Save all records back to listening.txt ----------
-    # "w" (write) replaces the whole file, so every record is written again,
-    # with only this song's record being different.
+    # Overwrite listening.txt with updated records
     try:
         with open("listening.txt", "w") as file:
             for record in listening:
