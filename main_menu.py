@@ -250,7 +250,7 @@ def update_song():
 
             while valid == False:
 
-                new_playlist = input("Enter new Playlist ID (press Enter to keep current): ").strip().upper
+                new_playlist = input("Enter new Playlist ID (press Enter to keep current): ").strip().upper()
 
                 if new_playlist == "":
                     valid = True
