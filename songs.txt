@@ -1,8 +1,7 @@
-
 S001 | End of Beginning | Djo | Indie Pop | P01
 S002 | Babydoll | Dominic Fike | Indie Pop | P02
 S003 | Headlock | Imogen Heap | Indie Pop | P01
-S004 | misses | Dominic Fike | Indie Pop | P02
+S004 | Misses | Dominic Fike | Indie Pop | P03
 S005 | Somebody to Love | Justin Bieber | Dance Pop | P05
 S006 | Thriller | Michael Jackson | Dance Pop | P05
 S007 | Beauty And A Beat | Justin Bieber | Dance Pop | P05
@@ -19,5 +18,4 @@ S017 | Linger | The Cranberries | Alternative Rock | P01
 S018 | Let Down | Radiohead | Alternative Rock | P04
 S019 | EoO | Bad Bunny | Latin Pop | P02
 S020 | NUEVAYoL | Bad Bunny | Latin Pop | 
-
-
+S021 | Blinding Lights | The Weekend | Synth Pop | P02
