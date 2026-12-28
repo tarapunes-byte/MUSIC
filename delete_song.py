@@ -1,20 +1,10 @@
 # =====================================
 # FUNCTION 3: DELETE SONG (Member 2)
 # =====================================
-# Data files used (fields are separated by " | "):
-#   songs.txt     : Song ID | Title | Artist | Genre | Playlist ID
-#   listening.txt : Song ID | Play Count | Rating
-# Deleting a song must remove it from BOTH files, so the two files
-# always stay consistent with each other.
+# Removes the song from both songs.txt and listening.txt (fields separated by " | ")
 
-
-# HELPER: read a text file and return its records.
-# Each record is a list of fields, for example ["S001", "Iris", "Goo Goo Dolls", ...].
-# - Blank lines and lines with the wrong number of fields are skipped,
-#   so one bad line cannot crash the program.
-# - Returns None if the file does not exist (the caller then stops).
-# (Same helper as in add_song.py and update_song.py.
-#  Keep only ONE copy when merging into main.py.)
+# HELPER: Load records from a text file as lists of fields.
+# Skips blank or invalid lines, and returns None if the file is missing.
 def load_records(filename, field_count):
     records = []
 
@@ -39,11 +29,11 @@ def delete_song():
     print("\n===== DELETE SONG =====")
 
     # ---------- STEP 1: Read the existing data ----------
-    # Each file is read ONCE, here at the start.
+    # Load song.txt and listening.txt files
     songs = load_records("songs.txt", 5)
     listening = load_records("listening.txt", 3)
 
-    # If either file is missing, stop and go back to the main menu
+    # Return to menu if either file is missing
     if songs is None or listening is None:
         return
 
@@ -58,8 +48,7 @@ def delete_song():
         print("  " + song[0] + " - " + song[1] + " (" + song[2] + ")")
 
     # ---------- STEP 3: Find the song by its Song ID ----------
-    # Keep asking until a real Song ID is typed, or the user types 0 to go back.
-    # .upper() lets the user type "s005" and still match "S005".
+    # Find the song by ID (case-insensitive, or 0 to go back)
     selected_song = None
 
     while selected_song is None:
@@ -69,7 +58,7 @@ def delete_song():
             print("Returning to main menu...")
             return
 
-        # Search the list for a song with this ID
+        # Look for a matching Song ID
         for song in songs:
             if song[0] == song_id:
                 selected_song = song  # found it
@@ -78,13 +67,13 @@ def delete_song():
             print("Error: Song ID " + song_id + " not found. Please try again.")
 
     # ---------- STEP 4: Ask the user to confirm ----------
+    # Show song details and ask for confirmation
     print("\nFound: " + selected_song[1] + " - " + selected_song[2])
     print("  Song ID    : " + selected_song[0])
     print("  Genre      : " + selected_song[3])
     print("  Playlist ID: " + selected_song[4])
 
-    # Only Y or N (or yes / no) are accepted, in upper or lower case.
-    # Anything else is an error and the question is asked again.
+    # Accept y/yes or n/no (case-insensitive), otherwise ask again
     while True:
         answer = input("\nConfirm deletion (Y/N): ").strip().lower()
 
@@ -103,9 +92,7 @@ def delete_song():
         return
 
     # ---------- STEP 5: Remove the song from both lists ----------
-    # We build NEW lists that keep only the records we want to keep.
-    # (This is safer than removing items from a list while looping over it,
-    #  which skips records and causes wrong results.)
+    # Build new lists excluding the deleted song
     remaining_songs = []
 
     for song in songs:
@@ -122,7 +109,7 @@ def delete_song():
             remaining_listening.append(record)
 
     # ---------- STEP 6: Save both files ----------
-    # "w" (write) replaces the whole file, so every remaining record is written again.
+    # Overwrite both files with remaining records
     try:
         with open("songs.txt", "w") as file:
             for song in remaining_songs:
