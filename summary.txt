@@ -1,0 +1,21 @@
+===== LISTENING SUMMARY =====
+NUMBER OF SONGS PER PLAYLIST
+All Nighters (P01): 4 song(s)
+Gym Rat (P02): 5 song(s)
+Sunday Mood (P03): 3 song(s)
+Lovebirds (P04): 4 song(s)
+Feel The Beat (P05): 4 song(s)
+
+MOST-PLAYED SONG
+Somebody to Love by Justin Bieber - 10 play(s)
+Do I Wanna Know? by Arctic Monkeys - 10 play(s)
+
+GENRE WITH THE MOST PLAYS
+Alternative Rock - 39 play(s)
+
+TOTAL PLAYS PER GENRE
+Alternative Rock: 39 play(s)
+Dance Pop: 35 play(s)
+Indie Pop: 20 play(s)
+Latin Pop: 10 play(s)
+Synth Pop: 0 play(s)

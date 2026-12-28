@@ -302,7 +302,7 @@ def delete_song():
     for song in songs:
         print(song[0] + " - " + song[1])
 
-    song_id = input("\nEnter Song ID to delete (or 0 to return): ").strip()
+    song_id = input("\nEnter Song ID to delete (or 0 to return): ").strip().upper()
 
     if song_id == "0":
         return
