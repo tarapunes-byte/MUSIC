@@ -2,8 +2,6 @@
 # FUNCTION 5: DISPLAY PLAYLIST (Member 4)
 # =====================================
 # Reads playlists.txt, songs.txt, and listening.txt without modifying them.
-
-
 # HELPER: Load records from a text file into lists of fields.
 # Skips blank or malformed lines, and returns None if any files missing.
 def load_records(filename, field_count):
