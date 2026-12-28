@@ -1,13 +1,7 @@
 # =====================================
 # FUNCTION 7: EXPORT SUMMARY TO FILE (Member 5)
 # =====================================
-# Saves the listening summary into a new text file called summary.txt.
-# It uses build_summary() from generate_summary.py, so the file always
-# contains exactly the same summary that is shown on the screen.
-# Both files must be saved in the SAME folder, and named exactly
-# generate_summary.py and export_summary.py (no brackets or extra dots).
-# (When all files are merged into one main.py, DELETE the import line below.)
-
+# Writes build_summary() output from generate_summary.py to summary.txt (remove import when merged)
 from generate_summary import build_summary
 
 

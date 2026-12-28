@@ -2,7 +2,6 @@
 # FUNCTION 3: DELETE SONG (Member 2)
 # =====================================
 # Removes the song from both songs.txt and listening.txt (fields separated by " | ")
-
 # HELPER: Load records from a text file as lists of fields.
 # Skips blank or invalid lines, and returns None if the file is missing.
 def load_records(filename, field_count):
