@@ -211,72 +211,74 @@ def update_song():
     for song in songs:
         print(song[0] + " - " + song[1])
 
-    song_id = input("\nEnter Song ID to update (or 0 to return): ").strip().upper()
 
-    if song_id == "0":
-        return
+    while True:
+        song_id = input("\nEnter Song ID to update (or 0 to return): ").strip()
 
-    song_found = False
+        if song_id == "0":
+            return
 
-    for song in songs:
+        song_found = False
 
-        if song[0] == song_id:
+        for song in songs:
 
-            song_found = True
+            if song[0] == song_id:
 
-            print("\nLeave a field blank to keep its current information.")
+                song_found = True
 
-            new_title = ask_new_text("title")
+                print("\nLeave a field blank to keep its current information.")
 
-            if new_title is not None:
-                song[1] = new_title
+                new_title = ask_new_text("title")
 
-            new_artist = ask_new_text("artist")
+                if new_title is not None:
+                    song[1] = new_title
 
-            if new_artist is not None:
-                song[2] = new_artist
+                new_artist = ask_new_text("artist")
 
-            new_genre = ask_new_text("genre")
+                if new_artist is not None:
+                    song[2] = new_artist
 
-            if new_genre is not None:
-                song[3] = new_genre
+                new_genre = ask_new_text("genre")
 
-            print("\nAvailable Playlists:")
+                if new_genre is not None:
+                    song[3] = new_genre
 
-            for playlist in playlists:
-                print(playlist[0] + " - " + playlist[1])
+                print("\nAvailable Playlists:")
 
-            valid = False
+                for playlist in playlists:
+                    print(playlist[0] + " - " + playlist[1])
 
-            while valid == False:
+                valid = False
 
-                new_playlist = input("Enter new Playlist ID (press Enter to keep current): ").strip().upper
+                while valid == False:
 
-                if new_playlist == "":
-                    valid = True
+                    new_playlist = input("Enter new Playlist ID (press Enter to keep current): ").strip()
 
-                elif new_playlist in [playlist[0] for playlist in playlists]:
-                    song[4] = new_playlist
-                    valid = True
+                    if new_playlist == "":
+                        valid = True
 
-                else:
-                    print("Invalid Playlist ID. Please try again.")
+                    elif new_playlist in [playlist[0] for playlist in playlists]:
+                        song[4] = new_playlist
+                        valid = True
 
-            try:
-                with open("songs.txt", "w") as file:
+                    else:
+                        print("Invalid Playlist ID. Please try again.")
 
-                    for record in songs:
-                        file.write(" | ".join(record) + "\n")
+                try:
+                    with open("songs.txt", "w") as file:
 
-                print("\nSong updated successfully!")
+                        for record in songs:
+                            file.write(" | ".join(record) + "\n")
 
-            except OSError:
-                print("Error: Unable to update songs.txt.")
+                    print("\nSong updated successfully!")
 
-            break
+                except OSError:
+                    print("Error: Unable to update songs.txt.")
 
-    if song_found == False:
-        print("Song ID not found.")
+                return
+        
+        if song_found == False:
+            print("Song ID not found.")
 
 
 # =====================================
@@ -302,61 +304,69 @@ def delete_song():
     for song in songs:
         print(song[0] + " - " + song[1])
 
-    song_id = input("\nEnter Song ID to delete (or 0 to return): ").strip().upper
+    while True:
+        song_id = input("\nEnter Song ID to delete (or 0 to return): ").strip()
 
-    if song_id == "0":
-        return
+        if song_id == "0":
+            return
 
-    song_found = False
-
-    for song in songs:
-
-        if song[0] == song_id:
-            song_found = True
-            break
-
-    if song_found == False:
-        print("Song ID not found.")
-        return
-
-    confirm = input("Are you sure you want to delete this song? (Y/N): ").strip().upper()
-
-    if confirm == "Y":
-
-        new_songs = []
-        new_listening = []
+        song_found = False
 
         for song in songs:
 
-            if song[0] != song_id:
-                new_songs.append(song)
+            if song[0] == song_id:
+                song_found = True
+                break
 
-        for record in listening:
+        if song_found == False:
+            print("Song ID not found.")
+            continue
 
-            if record[0] != song_id:
-                new_listening.append(record)
+        while True:
+            
+            confirm = input("Are you sure you want to delete this song? (Y/N): ").strip().upper()
 
-        try:
-            with open("songs.txt", "w") as file:
+            if confirm == "Y" or confirm == "YES":
 
-                for song in new_songs:
-                    file.write(" | ".join(song) + "\n")
+                new_songs = []
+                new_listening = []
 
-            with open("listening.txt", "w") as file:
+                for song in songs:
+    
+                    if song[0] != song_id:
+                        new_songs.append(song)
 
-                for record in new_listening:
-                    file.write(" | ".join(record) + "\n")
+                for record in listening:
 
-            print("Song deleted successfully!")
+                    if record[0] != song_id:
+                        new_listening.append(record)
 
-        except OSError:
-            print("Error: Unable to delete the song.")
+                remaining_songs = len(new_songs)
 
-    elif confirm == "N":
-        print("Song deletion cancelled.")
+                try:
+                    with open("songs.txt", "w") as file:
 
-    else:
-        print("Invalid choice. Deletion cancelled.")
+                        for song in new_songs:
+                            file.write(" | ".join(song) + "\n")
+
+                    with open("listening.txt", "w") as file:
+
+                        for record in new_listening:
+                            file.write(" | ".join(record) + "\n")
+
+                    print("Song deleted successfully!")
+                    print(f'{remaining_songs} songs remaining')
+                    return
+
+                except OSError:
+                    print("Error: Unable to delete the song.")
+
+            elif confirm == "N" or confirm == "NO":
+                print("Song deletion cancelled.")
+                return
+
+            else:
+                print("Invalid choice. Please enter Y or N.")
 
 
 # =====================================
