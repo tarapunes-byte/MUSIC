@@ -4,7 +4,6 @@
 # Writes build_summary() output from generate_summary.py to summary.txt (remove import when merged)
 from generate_summary import build_summary
 
-
 # MAIN FUNCTION: save the listening summary to summary.txt
 def export_summary():
 
@@ -13,15 +12,12 @@ def export_summary():
     # ---------- STEP 1: Build the summary ----------
     lines = build_summary()
 
-    # If the summary could not be created (for example a data file is
-    # missing), build_summary() already printed the reason. Nothing is
-    # exported, so no empty summary.txt is created.
+    # Stop if summary generation failed
     if lines is None:
         return
 
     # ---------- STEP 2: Write the summary to summary.txt ----------
-    # "w" (write) creates the file, or replaces the old one, so summary.txt
-    # always holds the latest summary.
+    # Overwrite summary.txt with the latest summary
     try:
         with open("summary.txt", "w") as file:
             file.write("===== LISTENING SUMMARY =====\n")
@@ -34,6 +30,7 @@ def export_summary():
         return
 
     # ---------- STEP 3: Confirm and show what was saved ----------
+    # Print confirmation and saved contents
     print("Summary exported successfully to summary.txt!")
     print("\nFile contents:")
     print("===== LISTENING SUMMARY =====")

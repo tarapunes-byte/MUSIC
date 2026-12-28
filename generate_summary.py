@@ -2,21 +2,9 @@
 # =====================================
 # FUNCTION 6: GENERATE LISTENING SUMMARY (Member 5)
 # =====================================
-# Data files used (fields are separated by " | "):
-#   songs.txt     : Song ID | Title | Artist | Genre | Playlist ID
-#   playlists.txt : Playlist ID | Playlist Name | Mood
-#   listening.txt : Song ID | Play Count | Rating
-# This function only READS the files. It never changes them.
-# The summary shows: songs per playlist, the most-played song,
-# total plays per genre and the genre with the most plays.
-
-
-# HELPER 1: read a text file and return its records.
-# Each record is a list of fields, for example ["S001", "Iris", "Goo Goo Dolls", ...].
-# - Blank lines and lines with the wrong number of fields are skipped,
-#   so one bad line cannot crash the program (this prevents IndexError).
-# - Returns None if the file does not exist (the caller then stops).
-# (Same helper as in the other function files. Keep only ONE copy when merging.)
+# Reads songs.txt, playlists.txt, and listening.txt (read-only) to summarize playlist counts, top song, and genre plays
+# HELPER 1: Read a text file into a list of field lists.
+# Skips blank or invalid lines, and returns None if the file is missing
 def load_records(filename, field_count):
     records = []
 
@@ -35,13 +23,10 @@ def load_records(filename, field_count):
     return records
 
 
-# HELPER 2: work out the summary and return it as a list of text lines.
-# It is separate from generate_summary() so that export_summary() can reuse it.
-# That way the screen and summary.txt always show exactly the same summary.
-# Returns None if the summary cannot be created (an error is already printed).
+# HELPER 2: Build summary lines for reuse by generate_summary() and export_summary(), or return None on error.
 def build_summary():
 
-    # ---------- STEP 1: Read the three data files ----------
+    # ---------- STEP 1: Load songs, playlists, and listening data ----------
     songs = load_records("songs.txt", 5)
     playlists = load_records("playlists.txt", 3)
     listening = load_records("listening.txt", 3)
@@ -55,9 +40,7 @@ def build_summary():
         return None
 
     # ---------- STEP 2: Link each Song ID to its play count ----------
-    # A dictionary lets us look up a song's plays quickly.
-    # .isdecimal() makes sure the play count is a real number before int() is
-    # used, so a damaged value is ignored (treated as 0) instead of crashing.
+    # Map Song IDs to valid integer play counts (skip non-numeric values)
     plays_by_song = {}
 
     for record in listening:
@@ -65,7 +48,7 @@ def build_summary():
             plays_by_song[record[0]] = int(record[1])
 
     # ---------- STEP 3: Prepare the playlist counts ----------
-    # Every playlist starts at 0, so a playlist with no songs is still shown.
+    # Initialize playlist names and counts to 0
     playlist_names = {}
     songs_per_playlist = {}
 
@@ -74,10 +57,7 @@ def build_summary():
         songs_per_playlist[playlist[0]] = 0
 
     # ---------- STEP 4: Go through every song once ----------
-    # While looping we collect:
-    #   - the number of songs in each playlist
-    #   - the total plays of each genre
-    #   - the most-played song(s)
+    # Collect playlist counts, genre plays, and top songs in one pass
     genre_plays = {}   # lower case genre -> total plays
     genre_names = {}   # lower case genre -> how it was first written
     highest_song_plays = 0
@@ -88,23 +68,20 @@ def build_summary():
         genre = song[3]
         playlist_id = song[4]
 
-        # Count the song in its playlist.
-        # A playlist ID that is not in playlists.txt is shown as "Unknown playlist".
+        # Count song in playlist (label unlisted IDs as "Unknown playlist")
         if playlist_id in songs_per_playlist:
             songs_per_playlist[playlist_id] = songs_per_playlist[playlist_id] + 1
         else:
             songs_per_playlist[playlist_id] = 1
             playlist_names[playlist_id] = "Unknown playlist"
 
-        # Get this song's plays (0 if it has no listening record)
+        # Look up song play count (default to 0)
         if song[0] in plays_by_song:
             plays = plays_by_song[song[0]]
         else:
             plays = 0
 
-        # Add the plays to the genre total.
-        # The genre is compared in lower case, so "Pop" and "pop" count as
-        # the same genre instead of being split into two.
+        # Accumulate plays per genre (case-insensitive).
         genre_key = genre.lower()
 
         if genre_key in genre_plays:
@@ -163,8 +140,7 @@ def build_summary():
             lines.append("Genres with most plays (tie, " + str(highest_genre_plays)
                          + " plays each): " + ", ".join(top_genres))
 
-    # Total plays per genre, highest first.
-    # Each item is [total, genre name], so sort() orders by the total.
+    # Sort genres by total plays descending ([plays, genre_name] sorts by first element)
     lines.append("")
     lines.append("Total plays per genre:")
 
@@ -188,8 +164,7 @@ def generate_summary():
 
     lines = build_summary()
 
-    # If the summary could not be created, build_summary() already
-    # printed the reason, so we just go back to the main menu.
+    # Return if summary generation failed
     if lines is None:
         return
 

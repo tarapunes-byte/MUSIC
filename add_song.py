@@ -4,7 +4,6 @@
 # Uses songs.txt, playlist.txt, and listening.txt (separated by " | ")
 # HELPER 1: Read a file and return the valid records as a list.
 # Skips blank or invalid lines, and returns None if the file is missing.
-
 def load_records(filename, field_count):
     records = []
 
