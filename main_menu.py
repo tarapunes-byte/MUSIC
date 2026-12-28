@@ -211,7 +211,7 @@ def update_song():
     for song in songs:
         print(song[0] + " - " + song[1])
 
-    song_id = input("\nEnter Song ID to update (or 0 to return): ").strip().upper()
+    song_id = input("\nEnter Song ID to update (or 0 to return): ").strip()
 
     if song_id == "0":
         return
@@ -250,7 +250,7 @@ def update_song():
 
             while valid == False:
 
-                new_playlist = input("Enter new Playlist ID (press Enter to keep current): ").strip().upper
+                new_playlist = input("Enter new Playlist ID (press Enter to keep current): ").strip()
 
                 if new_playlist == "":
                     valid = True
@@ -302,7 +302,7 @@ def delete_song():
     for song in songs:
         print(song[0] + " - " + song[1])
 
-    song_id = input("\nEnter Song ID to delete (or 0 to return): ").strip().upper()
+    song_id = input("\nEnter Song ID to delete (or 0 to return): ").strip()
 
     if song_id == "0":
         return
