@@ -106,13 +106,12 @@ def add_song():
         print("Error: Playlist", playlist_id, "does not exist. Choose one from the list above.")
 
     # ---------- STEP 5: Save the new song ----------
-    # The song goes into songs.txt.
-    # Its listening record starts with play count 0 and rating 0.
+    # Save the song and initial listening record (0 plays, 0 rating).
     new_song = [song_id, title, artist, genre, playlist_id]
     new_record = [song_id, "0", "0"]
 
     try:
-        # "a" (append) adds to the end of the file without erasing old records
+        # Append to files without erasing existing records
         with open("songs.txt", "a") as file:
             file.write(" | ".join(new_song) + "\n")
 
@@ -129,7 +128,7 @@ def add_song():
     print("Initial rating: 0")
 
 
-# Run this file directly to test the function.
+# Run directly for testing
 # (This block is ignored when the file is imported or merged into main.py)
 if __name__ == "__main__":
 
